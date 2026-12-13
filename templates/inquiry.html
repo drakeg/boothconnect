@@ -1,0 +1,2 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ event.name }}</title>
+<main><h1>{{ event.name }}</h1><form method="post">{% csrf_token %}<label>Name <input name="name" required></label><label>Email <input type="email" name="email" required></label><label>Phone <input name="phone"></label><label>Message <textarea name="message"></textarea></label><button>Send inquiry</button></form></main>
