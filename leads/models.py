@@ -17,4 +17,6 @@ class Lead(models.Model):
     message = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     reviewed = models.BooleanField(default=False)
+    class Meta:
+        ordering = ["-created_at"]
 

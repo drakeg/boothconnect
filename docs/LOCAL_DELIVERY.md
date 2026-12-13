@@ -29,17 +29,31 @@ To remove the container but preserve the named volume:
 docker compose down
 ```
 
+## Application routes
+
+The app service binds `${LAN_PORT:-8097}` and exposes:
+
+- `/health/` for the container health check.
+- `/e/<event-slug>/` for the mobile inquiry form.
+- `/e/<event-slug>/qr.png` and `/e/<event-slug>/qr.svg` for event QR codes.
+- `/admin/` for authenticated event, workspace, and lead review.
+
+Create the first owner atomically once, inside the app container:
+
+```sh
+docker compose exec app python manage.py bootstrap_owner owner@example.test
+```
+
+The command refuses to replace an existing user and generates a random password
+unless one is supplied through the interactive prompt. Store that password in a
+local password manager; it is never printed to repository logs or documentation.
+
 ## Port contract
 
 `LAN_PORT=8097` is the reserved LAN port for the future application service.
-This repository does not yet contain an application entrypoint or HTTP health
-endpoint, so no application runtime claim is made here. Once Alex adds the
-runtime, the Compose service should bind `${LAN_PORT:-8097}` and expose a
-container health check against its documented health endpoint.
+The Compose app service binds `${LAN_PORT:-8097}` and checks `/health/`.
 
 ## Verified status
 
-At task intake, the authorized repository contained only `README.md` at commit
-`ebf4e04`. This delivery layer therefore verifies the PostgreSQL dependency and
-documents the application handoff contract; it does not claim Vercel, ECS,
-EKS/Kubernetes, or bare-metal runtime compatibility.
+This delivery verifies the local Docker Compose runtime only. It does not claim
+Vercel, ECS, EKS/Kubernetes, or bare-metal runtime compatibility.
