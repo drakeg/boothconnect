@@ -1,36 +1,45 @@
 from django.http import Http404, HttpResponse, JsonResponse
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, render
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
 from .models import Event, Lead, Workspace
 def health(request): return JsonResponse({"status":"ok"})
 def inquiry(request, slug):
     event = get_object_or_404(Event, slug=slug, active=True)
     workspace = Workspace.objects.filter(event=event).first()
+    form_data = request.POST if request.method == "POST" else None
+    error = None
     if request.method == "POST" and workspace:
         name = request.POST.get("name", "").strip()
         email = request.POST.get("email", "").strip()
-        if name and email:
+        try:
+            validate_email(email)
+        except ValidationError:
+            error = "Enter a valid email address."
+        if name and email and not error:
             Lead.objects.create(workspace=workspace, name=name, email=email, phone=request.POST.get("phone", "").strip(), message=request.POST.get("message", "").strip())
             return HttpResponse("Thanks — your inquiry was recorded.")
-    return render(request, "inquiry.html", {"event": event, "workspace": workspace})
+    return render(request, "inquiry.html", {"event": event, "workspace": workspace, "form_data": form_data, "email_error": error})
 
 def qr_code(request, slug, fmt):
     event = get_object_or_404(Event, slug=slug, active=True)
     workspace = Workspace.objects.filter(event=event).first()
-    target = (workspace.stable_url if workspace and workspace.stable_url else request.build_absolute_uri(reverse("inquiry", kwargs={"slug": event.slug})))
+    if not workspace or not workspace.stable_url:
+        return HttpResponse("A stable URL must be configured before generating a QR code.", status=400)
+    target = workspace.stable_url
+    import segno
+    qr = segno.make(target)
     if fmt == "svg":
-        import qrcode
-        from qrcode.image.svg import SvgPathImage
-        image = qrcode.make(target, image_factory=SvgPathImage)
-        response = HttpResponse(content_type="image/svg+xml")
-        image.save(response, "SVG")
+        from io import BytesIO
+        stream = BytesIO()
+        qr.save(stream, kind="svg")
+        response = HttpResponse(stream.getvalue(), content_type="image/svg+xml")
         return response
     if fmt != "png":
         raise Http404("Unsupported QR format")
-    import qrcode
     from io import BytesIO
-    image = qrcode.make(target)
     stream = BytesIO()
-    image.save(stream, format="PNG")
+    qr.save(stream, kind="png", scale=28)
     return HttpResponse(stream.getvalue(), content_type="image/png")
 
