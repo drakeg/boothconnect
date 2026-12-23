@@ -13,8 +13,11 @@ docker compose up -d db
 docker compose ps
 ```
 
-`db` uses PostgreSQL 16 Alpine, a named volume (`boothconnect-postgres`),
-and a `pg_isready` health check. The values in `.env` are local-only settings;
+`db` uses PostgreSQL 19 Alpine, a named volume (`boothconnect-postgres`)
+mounted at `/var/lib/postgresql`, and a `pg_isready` health check.
+**Existing PostgreSQL 16 installations must not start this Compose file against the old volume.**
+Read [the migration and rollback guide](POSTGRES_16_TO_19.md) and restore a verified
+logical backup into a separate PostgreSQL 19 volume before cutover. The values in `.env` are local-only settings;
 do not commit `.env` or place real credentials in documentation.
 
 To stop the service while preserving data:
