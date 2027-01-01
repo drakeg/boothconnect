@@ -41,15 +41,8 @@ The app service binds `${LAN_PORT:-8097}` and exposes:
 - `/e/<event-slug>/qr.png` and `/e/<event-slug>/qr.svg` for event QR codes.
 - `/admin/` for authenticated event, workspace, and lead review.
 
-Create the first owner atomically once, inside the app container:
-
-```sh
-docker compose exec app python manage.py bootstrap_owner owner@example.test
-```
-
-The command refuses to replace an existing user and generates a random password
-unless one is supplied through the interactive prompt. Store that password in a
-local password manager; it is never printed to repository logs or documentation.
+Open the site and create the owner account on the first page. Setup closes as soon as
+that account exists. `python manage.py bootstrap_owner` does the same from a terminal.
 
 ## Port contract
 
@@ -58,5 +51,5 @@ The Compose app service binds `${LAN_PORT:-8097}` and checks `/health/`.
 
 ## Verified status
 
-This delivery verifies the local Docker Compose runtime only. It does not claim
-Vercel, ECS, EKS/Kubernetes, or bare-metal runtime compatibility.
+Docker Compose is for local use. The hosted version runs on Vercel; see the README.
+ECS, EKS/Kubernetes and bare-metal runtimes are not verified.

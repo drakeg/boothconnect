@@ -17,9 +17,13 @@ def inquiry(request, slug):
             validate_email(email)
         except ValidationError:
             error = "Enter a valid email address."
+        if not name:
+            error = error or "Enter your name."
+        if request.POST.get("website"):  # hidden from people; only bots fill it in
+            return render(request, "thanks.html", {"event": event})
         if name and email and not error:
-            Lead.objects.create(workspace=workspace, name=name, email=email, phone=request.POST.get("phone", "").strip(), message=request.POST.get("message", "").strip())
-            return HttpResponse("Thanks — your inquiry was recorded.")
+            Lead.objects.create(workspace=workspace, name=name[:160], email=email, phone=request.POST.get("phone", "").strip()[:40], message=request.POST.get("message", "").strip())
+            return render(request, "thanks.html", {"event": event})
     return render(request, "inquiry.html", {"event": event, "workspace": workspace, "form_data": form_data, "email_error": error})
 
 def qr_code(request, slug, fmt):
