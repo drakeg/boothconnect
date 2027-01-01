@@ -8,7 +8,8 @@ White-label event and trade show lead capture
 3. Deploy, open the site, and create the owner account straight away: setup is open to
    whoever visits first, and closes after that.
 
-There are no other settings. Production builds run the database migrations. The session
+There are no other settings. Production builds run the database migrations; preview builds have no
+database unless you connect one, and say so. The session
 key is derived from `DATABASE_URL` unless you set `DJANGO_SECRET_KEY`. For a custom domain,
 add it to `ALLOWED_HOSTS` and set `PUBLIC_HOST` so new QR codes use it.
 
