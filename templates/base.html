@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}BoothConnect{% endblock %}</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f5f0;--card:#fff;--ink:#1d2a2f;--soft:#53646b;--line:#d8d4c9;--go:#0b5d57;--on:#fff;--bad:#a3211c}
+@media(prefers-color-scheme:dark){:root{--bg:#12191c;--card:#1b2529;--ink:#eef2f1;--soft:#a9b8bb;--line:#35444a;--go:#7fd1c4;--on:#0c1a1a;--bad:#ff9d94}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:{% block width %}44rem{% endblock %};margin:0 auto;padding:1.5rem 1rem 3rem}header{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:44rem;margin:0 auto;padding:1rem}
+h1{font-size:1.7rem;line-height:1.2;margin:.5rem 0 1rem}h2{font-size:1.15rem;margin:2rem 0 .75rem}a{color:var(--go)}header a{font-weight:700;text-decoration:none}
+form.stack{display:grid;gap:1rem}label{display:block;font-weight:600;margin-bottom:.3rem}input:not([type=hidden]),textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--soft);border-radius:6px;padding:.65rem;min-height:44px;width:100%}
+button,.button{display:inline-block;font:inherit;font-weight:600;min-height:44px;padding:.6rem 1rem;border:1px solid var(--go);border-radius:6px;background:var(--go);color:var(--on);cursor:pointer;text-decoration:none}.quiet{background:none;color:var(--go)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}.soft{color:var(--soft)}.error,.errorlist{color:var(--bad);margin:.3rem 0;padding:0;list-style:none}
+ul.rows{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}ul.rows>li{padding:1rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}.qr{background:#fff;padding:.5rem;border-radius:6px;width:180px;height:180px}
+.trap{position:absolute;left:-9999px}
+</style></head><body>
+{% if user.is_authenticated %}<header><a href="{% url 'home' %}">BoothConnect</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet">Sign out</button></form></header>{% endif %}
+<main>{% for m in messages %}<p role="status">{{ m }}</p>{% endfor %}{% block body %}{% endblock %}</main></body></html>

@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block width %}26rem{% endblock %}{% block body %}<h1>Create your account</h1><p class="soft">This is the owner account. Setup closes as soon as you create it.</p><form method="post" class="stack">{% csrf_token %}{% include "fields.html" %}<button>Create account</button></form>{% endblock %}
